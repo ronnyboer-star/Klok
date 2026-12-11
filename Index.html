@@ -1,0 +1,315 @@
+```html
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dubbele Klok</title>
+    
+    <!-- Instellingen om hem op Android/iOS als echte app te laten gedragen -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="application-name" content="Dubbele Klok">
+    
+    <!-- App Icoontje (SVG ingebouwd zodat je geen losse plaatjes nodig hebt) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233b82f6'/><circle cx='50' cy='50' r='34' fill='none' stroke='white' stroke-width='6'/><path d='M50 28v22l14 10' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233b82f6'/><circle cx='50' cy='50' r='34' fill='none' stroke='white' stroke-width='6'/><path d='M50 28v22l14 10' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+
+    <!-- Web App Manifest (ingebouwd) voor Android installatie -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Dubbele Wereldklok","short_name":"Klokken","display":"standalone","background_color":"#0f172a","theme_color":"#3b82f6","icons":[{"src":"data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><rect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%233b82f6%27/><circle cx=%2750%27 cy=%2750%27 r=%2734%27 fill=%27none%27 stroke=%27white%27 stroke-width=%276%27/><path d=%27M50 28v22l14 10%27 fill=%27none%27 stroke=%27white%27 stroke-width=%276%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
+
+    <!-- Tailwind CSS voor strakke en responsieve styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono voor strakke cijfers -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'media',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-300 select-none">
+
+    <!-- Hoofdcontainer -->
+    <main class="container mx-auto px-4 py-6 md:py-12 max-w-5xl flex-grow flex flex-col justify-center">
+        
+        <!-- Header sectie -->
+        <header class="text-center mb-6 md:mb-10">
+            <h1 class="text-2xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-1">
+                Dubbele Wereldklok
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 text-xs md:text-base">
+                Vergelijk moeiteloos de actuele tijd tussen twee locaties
+            </p>
+        </header>
+
+        <!-- Grid met de twee klokken -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
+            
+            <!-- KLOK 1 -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200/80 dark:border-slate-800 p-5 md:p-8 flex flex-col items-center transition-all">
+                
+                <!-- Tijdzone selector -->
+                <div class="w-full mb-4 md:mb-6">
+                    <label for="tz-select-1" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
+                        Klok 1 — Locatie
+                    </label>
+                    <select id="tz-select-1" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm md:text-base rounded-xl px-4 py-3 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow cursor-pointer">
+                    </select>
+                </div>
+
+                <!-- Analoge Klok (SVG) -->
+                <div class="relative w-40 h-40 md:w-56 md:h-56 my-2 md:my-4">
+                    <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                        <circle cx="100" cy="100" r="95" class="fill-slate-50 dark:fill-slate-800 stroke-slate-200 dark:stroke-slate-700" stroke-width="4" />
+                        <g id="ticks-1"></g>
+                        <line id="hour-hand-1" x1="100" y1="100" x2="100" y2="52" stroke-linecap="round" stroke-width="6" class="stroke-slate-800 dark:stroke-slate-100" />
+                        <line id="minute-hand-1" x1="100" y1="100" x2="100" y2="30" stroke-linecap="round" stroke-width="4" class="stroke-slate-600 dark:stroke-slate-300" />
+                        <line id="second-hand-1" x1="100" y1="115" x2="100" y2="22" stroke-linecap="round" stroke-width="2" class="stroke-blue-500" />
+                        <circle cx="100" cy="100" r="5" class="fill-blue-500" />
+                        <circle cx="100" cy="100" r="2" class="fill-white dark:fill-slate-900" />
+                    </svg>
+                </div>
+
+                <!-- Digitale Tijd & Datum -->
+                <div class="text-center mt-2 md:mt-4 w-full">
+                    <div id="digital-time-1" class="font-mono text-3xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-1 md:mb-2">
+                        00:00:00
+                    </div>
+                    <div id="date-display-1" class="text-xs md:text-sm font-medium text-slate-500 dark:text-slate-400 capitalize">
+                        Laden...
+                    </div>
+                    <div class="mt-2 md:mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
+                        <span id="offset-1">UTC+0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KLOK 2 -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200/80 dark:border-slate-800 p-5 md:p-8 flex flex-col items-center transition-all">
+                
+                <!-- Tijdzone selector -->
+                <div class="w-full mb-4 md:mb-6">
+                    <label for="tz-select-2" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
+                        Klok 2 — Locatie
+                    </label>
+                    <select id="tz-select-2" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm md:text-base rounded-xl px-4 py-3 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-shadow cursor-pointer">
+                    </select>
+                </div>
+
+                <!-- Analoge Klok (SVG) -->
+                <div class="relative w-40 h-40 md:w-56 md:h-56 my-2 md:my-4">
+                    <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                        <circle cx="100" cy="100" r="95" class="fill-slate-50 dark:fill-slate-800 stroke-slate-200 dark:stroke-slate-700" stroke-width="4" />
+                        <g id="ticks-2"></g>
+                        <line id="hour-hand-2" x1="100" y1="100" x2="100" y2="52" stroke-linecap="round" stroke-width="6" class="stroke-slate-800 dark:stroke-slate-100" />
+                        <line id="minute-hand-2" x1="100" y1="100" x2="100" y2="30" stroke-linecap="round" stroke-width="4" class="stroke-slate-600 dark:stroke-slate-300" />
+                        <line id="second-hand-2" x1="100" y1="115" x2="100" y2="22" stroke-linecap="round" stroke-width="2" class="stroke-emerald-500" />
+                        <circle cx="100" cy="100" r="5" class="fill-emerald-500" />
+                        <circle cx="100" cy="100" r="2" class="fill-white dark:fill-slate-900" />
+                    </svg>
+                </div>
+
+                <!-- Digitale Tijd & Datum -->
+                <div class="text-center mt-2 md:mt-4 w-full">
+                    <div id="digital-time-2" class="font-mono text-3xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-1 md:mb-2">
+                        00:00:00
+                    </div>
+                    <div id="date-display-2" class="text-xs md:text-sm font-medium text-slate-500 dark:text-slate-400 capitalize">
+                        Laden...
+                    </div>
+                    <div class="mt-2 md:mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+                        <span id="offset-2">UTC+0</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Tijdsverschil indicator balk -->
+        <div class="mt-6 md:mt-8 bg-white dark:bg-slate-900 rounded-2xl shadow-md border border-slate-200/80 dark:border-slate-800 p-4 text-center">
+            <p id="time-difference-text" class="text-xs md:text-base font-medium text-slate-600 dark:text-slate-300">
+                Tijdsverschil berekenen...
+            </p>
+        </div>
+
+    </main>
+
+    <script>
+        const timezones = [
+            { label: "Lokale Tijd (Automatisch)", value: Intl.DateTimeFormat().resolvedOptions().timeZone },
+            { label: "Amsterdam / Brussel (CET)", value: "Europe/Amsterdam" },
+            { label: "Londen (GMT/BST)", value: "Europe/London" },
+            { label: "Kaapstad / Johannesburg (SAST)", value: "Africa/Johannesburg" },
+            { label: "New York (EST/EDT)", value: "America/New_York" },
+            { label: "Los Angeles (PST/PDT)", value: "America/Los_Angeles" },
+            { label: "Tokio (JST)", value: "Asia/Tokyo" },
+            { label: "Sydney (AEST/AEDT)", value: "Australia/Sydney" },
+            { label: "Dubai (GST)", value: "Asia/Dubai" },
+            { label: "Paramaribo (SRT)", value: "America/Paramaribo" },
+            { label: "Curaçao / Aruba (AST)", value: "America/Curacao" },
+            { label: "UTC (Gecoördineerde Wereldtijd)", value: "UTC" }
+        ];
+
+        const select1 = document.getElementById('tz-select-1');
+        const select2 = document.getElementById('tz-select-2');
+
+        function populateSelectors() {
+            timezones.forEach((tz) => {
+                select1.add(new Option(tz.label, tz.value));
+                select2.add(new Option(tz.label, tz.value));
+            });
+
+            select1.selectedIndex = 0;
+            select2.value = select1.value === "America/New_York" ? "Europe/Amsterdam" : "America/New_York";
+
+            try {
+                const savedTz1 = localStorage.getItem('clock_tz_1');
+                const savedTz2 = localStorage.getItem('clock_tz_2');
+                if (savedTz1) select1.value = savedTz1;
+                if (savedTz2) select2.value = savedTz2;
+            } catch (e) {}
+        }
+
+        function drawClockTicks(containerId) {
+            const container = document.getElementById(containerId);
+            const svgNS = "http://www.w3.org/2000/svg";
+
+            for (let i = 0; i < 12; i++) {
+                const angle = i * 30;
+                const isQuarter = i % 3 === 0;
+                const line = document.createElementNS(svgNS, "line");
+                
+                line.setAttribute("x1", "100");
+                line.setAttribute("y1", isQuarter ? "12" : "15");
+                line.setAttribute("x2", "100");
+                line.setAttribute("y2", isQuarter ? "24" : "21");
+                line.setAttribute("stroke-width", isQuarter ? "3" : "2");
+                line.setAttribute("stroke-linecap", "round");
+                line.setAttribute("class", isQuarter ? "stroke-slate-700 dark:stroke-slate-300" : "stroke-slate-400 dark:stroke-slate-600");
+                line.setAttribute("transform", `rotate(${angle} 100 100)`);
+                
+                container.appendChild(line);
+            }
+        }
+
+        function getTimePartsForZone(date, timeZone) {
+            try {
+                const formatter = new Intl.DateTimeFormat('nl-NL', {
+                    timeZone: timeZone,
+                    hour: 'numeric',
+                    minute: 'numeric',
+                    second: 'numeric',
+                    hour12: false
+                });
+
+                const parts = formatter.formatToParts(date);
+                const getPart = (type) => parseInt(parts.find(p => p.type === type)?.value || '0', 10);
+
+                let hours = getPart('hour');
+                if (hours === 24) hours = 0;
+
+                return {
+                    hours: hours,
+                    minutes: getPart('minute'),
+                    seconds: getPart('second')
+                };
+            } catch (error) {
+                return { hours: 0, minutes: 0, seconds: 0 };
+            }
+        }
+
+        function updateSingleClock(clockNum, now, timeZone) {
+            const { hours, minutes, seconds } = getTimePartsForZone(now, timeZone);
+
+            const pad = (num) => String(num).padStart(2, '0');
+            document.getElementById(`digital-time-${clockNum}`).textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+
+            const dateStr = new Intl.DateTimeFormat('nl-NL', {
+                timeZone: timeZone,
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            }).format(now);
+            document.getElementById(`date-display-${clockNum}`).textContent = dateStr;
+
+            const tzNameParts = new Intl.DateTimeFormat('nl-NL', {
+                timeZone: timeZone,
+                timeZoneName: 'shortOffset'
+            }).formatToParts(now);
+            const offsetStr = tzNameParts.find(p => p.type === 'timeZoneName')?.value || timeZone;
+            document.getElementById(`offset-${clockNum}`).textContent = offsetStr;
+
+            const secondAngle = seconds * 6;
+            const minuteAngle = minutes * 6 + seconds * 0.1;
+            const hourAngle = (hours % 12) * 30 + minutes * 0.5;
+
+            document.getElementById(`second-hand-${clockNum}`).setAttribute('transform', `rotate(${secondAngle} 100 100)`);
+            document.getElementById(`minute-hand-${clockNum}`).setAttribute('transform', `rotate(${minuteAngle} 100 100)`);
+            document.getElementById(`hour-hand-${clockNum}`).setAttribute('transform', `rotate(${hourAngle} 100 100)`);
+        }
+
+        function updateTimeDifference(now, tz1, tz2) {
+            const getZoneTimestamp = (tz) => {
+                const str = now.toLocaleString('en-US', { timeZone: tz });
+                return new Date(str).getTime();
+            };
+
+            const diffMs = getZoneTimestamp(tz2) - getZoneTimestamp(tz1);
+            const diffHours = diffMs / (1000 * 60 * 60);
+            
+            const diffDisplay = document.getElementById('time-difference-text');
+            const name1 = select1.options[select1.selectedIndex].text.split(' (')[0];
+            const name2 = select2.options[select2.selectedIndex].text.split(' (')[0];
+
+            if (Math.abs(diffHours) < 0.01) {
+                diffDisplay.textContent = `Er is geen tijdsverschil tussen ${name1} en ${name2}.`;
+            } else {
+                const absHours = Math.abs(diffHours);
+                const formattedHours = Number.isInteger(absHours) ? absHours : absHours.toFixed(1).replace('.', ',');
+                const direction = diffHours > 0 ? "voor op" : "achter op";
+                diffDisplay.innerHTML = `<span class="font-semibold text-emerald-600 dark:text-emerald-400">${name2}</span> loopt <span class="font-bold">${formattedHours} uur</span> ${direction} <span class="font-semibold text-blue-600 dark:text-blue-400">${name1}</span>.`;
+            }
+        }
+
+        function tick() {
+            const now = new Date();
+            const tz1 = select1.value;
+            const tz2 = select2.value;
+
+            updateSingleClock(1, now, tz1);
+            updateSingleClock(2, now, tz2);
+            updateTimeDifference(now, tz1, tz2);
+        }
+
+        select1.addEventListener('change', () => {
+            try { localStorage.setItem('clock_tz_1', select1.value); } catch (e) {}
+            tick();
+        });
+
+        select2.addEventListener('change', () => {
+            try { localStorage.setItem('clock_tz_2', select2.value); } catch (e) {}
+            tick();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            drawClockTicks('ticks-1');
+            drawClockTicks('ticks-2');
+            populateSelectors();
+            tick();
+            setInterval(tick, 1000);
+        });
+    </script>
+</body>
+</html>
+```
